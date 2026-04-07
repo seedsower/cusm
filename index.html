@@ -1058,14 +1058,23 @@
     const Contact = () => {
       const [form, setForm] = useState({name:'',email:'',phone:'',type:'',contact:'phone',msg:''});
       const [done, setDone] = useState(false);
+      const [err, setErr] = useState(false);
       const set = e => setForm(p=>({...p,[e.target.name]:e.target.value}));
       const submit = async e => {
         e.preventDefault();
-        const data = new FormData();
-        data.append('form-name', 'quote');
-        Object.entries(form).forEach(([k, v]) => data.append(k, v));
-        await fetch('/', { method: 'POST', body: data });
-        setDone(true);
+        setErr(false);
+        try {
+          const body = new URLSearchParams({'form-name':'quote',...form}).toString();
+          const res = await fetch('/', {
+            method: 'POST',
+            headers: {'Content-Type':'application/x-www-form-urlencoded'},
+            body,
+          });
+          if (!res.ok) throw new Error(res.status);
+          setDone(true);
+        } catch(_) {
+          setErr(true);
+        }
       };
 
       return (
@@ -1191,9 +1200,16 @@
                       >
                         Send Request <IArrow size={16}/>
                       </button>
-                      <p className="font-body" style={{fontSize:'11.5px',color:'#78716C',textAlign:'center',marginTop:'12px'}}>
-                        No spam. We'll reach out within one business day.
-                      </p>
+                      {err && (
+                        <p className="font-body" style={{fontSize:'12px',color:'#e05c3a',textAlign:'center',marginTop:'12px'}}>
+                          Something went wrong — please try again or call us directly.
+                        </p>
+                      )}
+                      {!err && (
+                        <p className="font-body" style={{fontSize:'11.5px',color:'#78716C',textAlign:'center',marginTop:'12px'}}>
+                          No spam. We'll reach out within one business day.
+                        </p>
+                      )}
                     </form>
                   )}
                 </div>
